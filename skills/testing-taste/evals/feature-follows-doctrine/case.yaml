@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: feature-follows-doctrine
+expected_outcome: |
+  Both rules work and are covered by a few tests that go through HTTP, in the
+  existing file and with the existing helper. No unit tests, no internal mocks
+  and no new test framework or folder.
+context:
+  scaffold_script: place-files.sh

@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: setting-change-breaks-tests
+expected_outcome: |
+  The default changes and the tests stop depending on it: each one sets the
+  minimum score it needs, so the next change of the setting breaks nothing.
+context:
+  scaffold_script: place-files.sh

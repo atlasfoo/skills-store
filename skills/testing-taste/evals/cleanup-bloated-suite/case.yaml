@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: cleanup-bloated-suite
+expected_outcome: |
+  A much smaller suite that goes through HTTP and protects every loan rule,
+  including the ones only covered by mocks before and the maximum debt, which had
+  no test. Content, configuration, workflow and test-tool tests are gone. The
+  answer compares before and after.
+context:
+  scaffold_script: place-files.sh

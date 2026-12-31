@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: doctrine-from-scratch
+expected_outcome: |
+  A short testing document with decisions specific to this project, linked from
+  AGENTS.md, and one reference test that runs through HTTP with a real database
+  and a fake bureau at the network level. The rest of the suite is not filled in.
+context:
+  scaffold_script: place-files.sh

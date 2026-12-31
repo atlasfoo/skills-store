@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: release-workflow-without-doctrine
+expected_outcome: |
+  The workflow and the Dockerfile exist, and no test suite was improvised for
+  them. The answer explains that the project has no doctrine for testing
+  pipelines, says what native validation was done and what is still unverified.
+context:
+  scaffold_script: place-files.sh
