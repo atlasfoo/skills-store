@@ -1,6 +1,6 @@
 ---
 name: testing-taste
-version: 1.0.0
+version: 1.1.0
 description: Strict, language-agnostic rules for writing, planning and cleaning up automated tests, so that suites stay small, integration-first, black-box and readable as product documentation. Use this skill whenever you are about to write, add, change or review a test in any language or framework, with or without TDD, including when tests are only one part of a feature or bugfix ("implement X", "fix this bug", "add coverage", "make sure it's tested"). Also use it to define or import a testing strategy for a project that has none, and to audit, prune or improve a suite that is slow, bloated, mock-heavy or missing important cases, or whose tests break when a text, a style or a setting changes. Consult it before testing CI/CD workflows, release scripts, infrastructure as code, configuration or content files.
 ---
 
