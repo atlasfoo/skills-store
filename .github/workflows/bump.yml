@@ -1,0 +1,71 @@
+name: Bump version
+
+on:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+concurrency: release
+
+jobs:
+  bump:
+    # Los commits de versbot llevan [skip-ci]: sin esto, su push volvería
+    # a disparar este workflow. GitHub no reconoce esa marca por sí solo.
+    if: ${{ !contains(github.event.head_commit.message, '[skip-ci]') }}
+    runs-on: ubuntu-slim
+    steps:
+      - name: Generate versbot token
+        # La App necesita Contents: write en este repositorio.
+        id: app-token
+        uses: actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1 # v3.2.0
+        with:
+          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          # La punta de la rama: así un reintento ve lo ya publicado.
+          ref: ${{ github.ref_name }}
+          token: ${{ steps.app-token.outputs.token }}
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@bec219d24cd3e171d82865faccec33120bb574f4 # v10.1.0
+
+      - name: Install commitizen
+        run: |
+          uv tool install commitizen==4.18.1
+          echo "$(uv tool dir --bin)" >> "$GITHUB_PATH"
+
+      - name: Get versbot user ID
+        id: get-user-id
+        run: echo "user-id=$(gh api "/users/${{ steps.app-token.outputs.app-slug }}[bot]" --jq .id)" >> "$GITHUB_OUTPUT"
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+
+      - name: Configure bot git identity
+        run: |
+          git config user.name "${{ steps.app-token.outputs.app-slug }}[bot]"
+          git config user.email "${{ steps.get-user-id.outputs.user-id }}+${{ steps.app-token.outputs.app-slug }}[bot]@users.noreply.github.com"
+
+      - name: Bump versions and push
+        shell: bash
+        run: |
+          set -euo pipefail
+          git tag --list | LC_ALL=C sort > "$RUNNER_TEMP/before"
+          scripts/release.sh
+          git tag --list | LC_ALL=C sort > "$RUNNER_TEMP/after"
+          mapfile -t tags < <(LC_ALL=C comm -13 "$RUNNER_TEMP/before" "$RUNNER_TEMP/after")
+          if (( ${#tags[@]} == 0 )); then
+            echo 'No hay versiones nuevas.'
+            exit 0
+          fi
+          git push --atomic origin HEAD:refs/heads/master "${tags[@]/#/refs/tags/}"
+
+      - name: Publish GitHub Releases
+        run: scripts/publish-releases.sh
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}

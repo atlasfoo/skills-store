@@ -1,5 +1,6 @@
 ---
 name: conventional-commits-guide
+version: 1.0.0
 description: How to choose the type, scope, body and footers of a commit under Conventional Commits 1.0.0, and when a commit really is work in progress. Use this skill whenever you are about to write, suggest, amend, split or squash a commit, or to title a pull request that will be squash-merged, even if the user only says "commit this", "commitea", "save the progress" or "close the phase", and even if a plan, template or workflow already suggests a message such as `chore(wip)`. Also use it to explain what a commit type means, to declare a breaking change, to reference issues from a commit, or to write commits with gitmoji.
 ---
 

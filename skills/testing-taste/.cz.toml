@@ -1,0 +1,20 @@
+[tool.commitizen]
+name = "cz_customize"
+version_provider = "commitizen"
+version = "1.0.0"
+version_scheme = "semver2"
+tag_format = "testing-taste-v$version"
+ignored_tag_formats = ["*-v${version}"]
+annotated_tag = true
+bump_message = "bump(testing-taste): version $current_version → $new_version [skip-ci]"
+update_changelog_on_bump = true
+# Relativo a la carpeta de este archivo; version_files, a la raíz del repo.
+changelog_file = "CHANGELOG.md"
+version_files = ["skills/testing-taste/SKILL.md:^version:"]
+
+[tool.commitizen.customize]
+# Solo cuentan los commits cuyo scope es el nombre de la skill.
+bump_pattern = '^((feat|fix|perf|refactor)\(testing-taste\)!?|[a-z]+\(testing-taste\)!):'
+bump_map = {'^.+!' = "MAJOR", '^feat' = "MINOR", '^fix' = "PATCH", '^perf' = "PATCH", '^refactor' = "PATCH"}
+changelog_pattern = '^((feat|fix|perf|refactor)\(testing-taste\)!?|[a-z]+\(testing-taste\)!):'
+commit_parser = '^(?P<change_type>[a-z]+)\((?P<scope>testing-taste)\)(?P<breaking>!)?:\s(?P<message>.*)'

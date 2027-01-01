@@ -110,8 +110,36 @@ Cómo planifica, se comunica y toma decisiones el agente.
 
 _Todavía no hay skills en esta categoría._
 
+## Versionado
+
+Cada skill tiene su propia versión [SemVer](https://semver.org/lang/es/), gestionada con [commitizen](https://commitizen-tools.github.io/commitizen/): el campo `version` de su `SKILL.md`, los tags `<skill>-vX.Y.Z` y su propio `CHANGELOG.md`.
+
+El **scope** del commit decide qué skill sube, y debe ser el nombre de la carpeta:
+
+| Commit | Efecto en `testing-taste` |
+|---|---|
+| `fix(testing-taste): …`, `perf(…)`, `refactor(…)` | PATCH |
+| `feat(testing-taste): …` | MINOR |
+| `feat(testing-taste)!: …` (cualquier tipo con `!`) | MAJOR |
+| `docs`, `test`, `chore`, sin `!` | ninguno |
+
+Un cambio incompatible se marca siempre con `!`; el footer `BREAKING CHANGE:` por sí solo no sube la versión. Si un cambio afecta a dos skills, haz un commit por skill. La CI de los pull requests comprueba estas reglas.
+
+Al hacer push a `master`, [`bump.yml`](.github/workflows/bump.yml) sube las versiones, publica commits y tags y crea un GitHub Release por cada tag, con las notas del changelog. Después conviene hacer `git pull`.
+
+Los commits de versión los firma la GitHub App `versbot` y terminan en `[skip-ci]`, la marca para que los pipelines los omitan. El workflow necesita la variable `RELEASE_APP_CLIENT_ID`, el secreto `RELEASE_APP_PRIVATE_KEY` y la App instalada en el repositorio.
+
+Para validar los mensajes antes de subirlos:
+
+```bash
+uv tool install commitizen==4.18.1
+cz check --rev-range origin/master..HEAD
+scripts/check-commits.sh origin/master..HEAD
+```
+
 ## Añadir una skill
 
 1. Crea `skills/<nombre>/SKILL.md` con `name` y `description` en el frontmatter. El material de apoyo va en `references/`, `assets/` o `scripts/`, y las evaluaciones en `evals/`.
-2. Añádela a este índice, en su categoría, con una descripción y ejemplos de uso.
-3. Comprueba que la CLI la detecta: `npx skills add . --list`.
+2. Añade `version: 1.0.0` al frontmatter y copia el `.cz.toml` de otra skill, cambiando el nombre en todas sus apariciones y dejando `version = "1.0.0"`.
+3. Añádela a este índice, en su categoría, con una descripción y ejemplos de uso.
+4. Comprueba que la CLI la detecta: `npx skills add . --list`.
