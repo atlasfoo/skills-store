@@ -1,135 +1,135 @@
 # skills-store
 
-Colección de skills para agentes de código (Claude Code, Codex, Cursor, OpenCode y otros compatibles).
+A collection of skills for coding agents (Claude Code, Codex, Cursor, OpenCode, and others that are compatible).
 
-## Instalación
+## Installation
 
-Se instalan con la [CLI `skills`](https://github.com/vercel-labs/skills), que se ejecuta con `npx` (requiere Node.js).
+They are installed with the [`skills` CLI](https://github.com/vercel-labs/skills), which runs with `npx` (requires Node.js).
 
 ```bash
-# Ver las skills disponibles sin instalar nada
+# List the available skills without installing anything
 npx skills add atlasfoo/skills-store --list
 
-# Instalación interactiva: eliges skills y agentes
+# Interactive install: you choose skills and agents
 npx skills add atlasfoo/skills-store
 
-# Una skill concreta
+# A specific skill
 npx skills add atlasfoo/skills-store --skill testing-taste
 
-# Global (para todos tus proyectos) y para un agente concreto
+# Global (for all your projects) and for a specific agent
 npx skills add atlasfoo/skills-store --skill conventional-commits-guide -g -a claude-code
 
-# Todas las skills, en todos los agentes, sin preguntas
+# Every skill, for every agent, with no prompts
 npx skills add atlasfoo/skills-store --all
 ```
 
-Por defecto la instalación es local al proyecto actual; con `-g` queda disponible a nivel de usuario.
+By default the install is local to the current project; with `-g` it becomes available at the user level.
 
-Para actualizar o desinstalar:
+To update or uninstall:
 
 ```bash
 npx skills update
 npx skills remove testing-taste
 ```
 
-## Índice de skills
+## Skills index
 
-- [Reglas](#reglas)
-  - [Generales](#generales): [`testing-taste`](#testing-taste)
-  - [Por lenguaje o framework](#por-lenguaje-o-framework)
-- [Uso de herramientas](#uso-de-herramientas): [`conventional-commits-guide`](#conventional-commits-guide)
-- [Comportamiento del agente](#comportamiento-del-agente)
+- [Rules](#rules)
+  - [General](#general): [`testing-taste`](#testing-taste)
+  - [By language or framework](#by-language-or-framework)
+- [Tool usage](#tool-usage): [`conventional-commits-guide`](#conventional-commits-guide)
+- [Agent behavior](#agent-behavior)
 
-Cada skill se activa sola cuando la petición coincide con su descripción. También puedes nombrarla explícitamente, o invocarla como `/nombre-de-la-skill` en los agentes que lo permiten.
+Each skill activates on its own when the request matches its description. You can also name it explicitly, or invoke it as `/skill-name` in agents that allow that.
 
-## Reglas
+## Rules
 
-Criterios que el agente debe respetar al producir código y otros artefactos.
+Criteria the agent must follow when producing code and other artifacts.
 
-### Generales
+### General
 
-Aplican a cualquier lenguaje o framework.
+These apply to any language or framework.
 
 #### `testing-taste`
 
-Reglas estrictas para escribir, planear y limpiar tests automatizados: suites pequeñas, integración primero, caja negra y legibles como documentación del producto. [Ver la skill](skills/testing-taste/SKILL.md).
+Strict rules for writing, planning, and cleaning up automated tests: small suites, integration first, black-box, and readable as product documentation. [See the skill](skills/testing-taste/SKILL.md).
 
-Ejemplos de uso:
+Usage examples:
 
 ```text
-Implementa la regla "solo las cuentas activas pueden pedir un préstamo", con sus tests.
+Implement the rule "only active accounts can request a loan", with its tests.
 ```
 
 ```text
-Define una estrategia de testing para este proyecto.
+Define a testing strategy for this project.
 ```
 
 ```text
-La suite tarda demasiado y está llena de mocks. Audítala y límpiala.
+The suite takes too long and is full of mocks. Audit it and clean it up.
 ```
 
 ```text
-Cambié el texto de un botón y se rompieron 12 tests, arréglalo.
+I changed a button label and 12 tests broke. Fix it.
 ```
 
-### Por lenguaje o framework
+### By language or framework
 
-Reglas que solo aplican a un stack concreto.
+Rules that apply only to a specific stack.
 
-_Todavía no hay skills en esta categoría._
+_There are no skills in this category yet._
 
-## Uso de herramientas
+## Tool usage
 
-Cómo usar correctamente herramientas, CLIs y convenciones asociadas.
+How to use tools, CLIs, and related conventions correctly.
 
 #### `conventional-commits-guide`
 
-Cómo elegir tipo, scope, cuerpo y footers de un commit según Conventional Commits 1.0.0, cuándo algo es realmente _work in progress_ y cómo usar gitmoji. [Ver la skill](skills/conventional-commits-guide/SKILL.md).
+How to choose the type, scope, body, and footers of a commit according to Conventional Commits 1.0.0, when something is truly _work in progress_, and how to use gitmoji. [See the skill](skills/conventional-commits-guide/SKILL.md).
 
-Ejemplos de uso:
+Usage examples:
 
 ```text
-Commitea los cambios.
+Commit the changes.
 ```
 
 ```text
-Cerramos la fase 2 del plan, guarda el progreso.
+We're closing phase 2 of the plan. Save the progress.
 ```
 
 ```text
-Este cambio rompe la API de exportación. Propón el mensaje del commit y no commitees todavía.
+This change breaks the export API. Propose the commit message and don't commit yet.
 ```
 
 ```text
-Haz el commit con gitmoji y referencia el issue #217.
+Make the commit with gitmoji and reference issue #217.
 ```
 
-## Comportamiento del agente
+## Agent behavior
 
-Cómo planifica, se comunica y toma decisiones el agente.
+How the agent plans, communicates, and makes decisions.
 
-_Todavía no hay skills en esta categoría._
+_There are no skills in this category yet._
 
-## Versionado
+## Versioning
 
-Cada skill tiene su propia versión [SemVer](https://semver.org/lang/es/), gestionada con [commitizen](https://commitizen-tools.github.io/commitizen/): el campo `version` de su `SKILL.md`, los tags `<skill>-vX.Y.Z` y su propio `CHANGELOG.md`.
+Each skill has its own [SemVer](https://semver.org/) version, managed with [commitizen](https://commitizen-tools.github.io/commitizen/): the `version` field in its `SKILL.md`, the tags `<skill>-vX.Y.Z`, and its own `CHANGELOG.md`.
 
-El **scope** del commit decide qué skill sube, y debe ser el nombre de la carpeta:
+The commit **scope** decides which skill is bumped, and it must be the folder name:
 
-| Commit | Efecto en `testing-taste` |
+| Commit | Effect on `testing-taste` |
 |---|---|
 | `fix(testing-taste): …`, `perf(…)`, `refactor(…)` | PATCH |
 | `feat(testing-taste): …` | MINOR |
-| `feat(testing-taste)!: …` (cualquier tipo con `!`) | MAJOR |
-| `docs`, `test`, `chore`, sin `!` | ninguno |
+| `feat(testing-taste)!: …` (any type with `!`) | MAJOR |
+| `docs`, `test`, `chore`, without `!` | none |
 
-Un cambio incompatible se marca siempre con `!`; el footer `BREAKING CHANGE:` por sí solo no sube la versión. Si un cambio afecta a dos skills, haz un commit por skill. La CI de los pull requests comprueba estas reglas.
+An incompatible change is always marked with `!`; the `BREAKING CHANGE:` footer alone does not bump the version. If a change affects two skills, make one commit per skill. Pull request CI checks these rules.
 
-Al hacer push a `master`, [`bump.yml`](.github/workflows/bump.yml) sube las versiones, publica commits y tags y crea un GitHub Release por cada tag, con las notas del changelog. Después conviene hacer `git pull`.
+When you push to `master`, [`bump.yml`](.github/workflows/bump.yml) bumps the versions, publishes commits and tags, and creates a GitHub Release for each tag, with the changelog notes. Afterwards, run `git pull`.
 
-Los commits de versión los firma la GitHub App `versbot` y terminan en `[skip-ci]`, la marca para que los pipelines los omitan. El workflow necesita la variable `RELEASE_APP_CLIENT_ID`, el secreto `RELEASE_APP_PRIVATE_KEY` y la App instalada en el repositorio.
+Version commits are signed by the GitHub App `versbot` and end with `[skip-ci]`, the marker that tells pipelines to skip them. The workflow needs the `RELEASE_APP_CLIENT_ID` variable, the `RELEASE_APP_PRIVATE_KEY` secret, and the App installed on the repository.
 
-Para validar los mensajes antes de subirlos:
+To validate messages before pushing them:
 
 ```bash
 uv tool install commitizen==4.18.1
@@ -137,9 +137,9 @@ cz check --rev-range origin/master..HEAD
 scripts/check-commits.sh origin/master..HEAD
 ```
 
-## Añadir una skill
+## Adding a skill
 
-1. Crea `skills/<nombre>/SKILL.md` con `name` y `description` en el frontmatter. El material de apoyo va en `references/`, `assets/` o `scripts/`, y las evaluaciones en `evals/`.
-2. Añade `version: 1.0.0` al frontmatter y copia el `.cz.toml` de otra skill, cambiando el nombre en todas sus apariciones y dejando `version = "1.0.0"`.
-3. Añádela a este índice, en su categoría, con una descripción y ejemplos de uso.
-4. Comprueba que la CLI la detecta: `npx skills add . --list`.
+1. Create `skills/<name>/SKILL.md` with `name` and `description` in the frontmatter. Supporting material goes in `references/`, `assets/`, or `scripts/`, and evaluations go in `evals/`.
+2. Add `version: 1.0.0` to the frontmatter and copy another skill's `.cz.toml`, changing the name in every occurrence and leaving `version = "1.0.0"`.
+3. Add it to this index, in its category, with a description and usage examples.
+4. Check that the CLI detects it: `npx skills add . --list`.
