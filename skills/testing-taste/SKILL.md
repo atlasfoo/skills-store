@@ -29,7 +29,7 @@ Before writing a test, look for the written rules (`TESTING.md`, `docs/`, `CONTR
 3. The rules below
 4. Habits you infer from existing tests
 
-Existing tests still decide the **mechanics**, even when nothing is written down: framework, folder, naming, helpers, fixtures, run command. Don't add a second framework, a parallel test folder or a new helper that duplicates one already there. What an unwritten habit does not decide is **strategy**. If the neighbouring tests mock every collaborator and no doctrine asks for that, keep their mechanics, write yours by the rules below, and mention the difference to the user.
+Existing tests still decide the **mechanics**, even when nothing is written down: framework, folder, naming, helpers, fixtures, run command. Don't add a second framework, a parallel test folder or a new helper that duplicates one already there. Neighbouring tests written one per scenario don't stop you from putting yours in a table, with the runner's parametrize or a loop over the rows; leave the old ones as they are. What an unwritten habit does not decide is **strategy**. If the neighbouring tests mock every collaborator and no doctrine asks for that, keep their mechanics, write yours by the rules below, and mention the difference to the user.
 
 ## The rules
 
@@ -58,7 +58,7 @@ The person using the product doesn't know what is inside. They provide an input 
 The list of test names should read like the product's rules, and each body should show the conditions that matter.
 
 - Name the rule, not the function: `a frozen account cannot request a loan`, not `test_validate_returns_false`.
-- Group by business capability (requesting a loan, closing a ticket), not by class or file.
+- Group by the entry point under test and name each group after what it does for the user (requesting a loan, closing a ticket), not after internal classes or files. See *Structure* below.
 - Keep the values that trigger the rule visible in the test and hide irrelevant setup behind helpers. A reader should see *why* this case is rejected without opening another file.
 - Use the domain's vocabulary, in the language the project already uses for it.
 - Leave out how the work was organised: ticket numbers, plan steps, "TDD red phase", "not extracted yet".
@@ -74,7 +74,7 @@ Replace only what lies outside the system, as far out as possible, so that all y
 
 Hand-written stubs, overridden function fields and fake repositories count as mocks even if no mocking library is involved. If the doubles take up more of the test than the scenario does, the test is at the wrong level: move it outward.
 
-**Fixtures.** The shared fixture describes one healthy world where the happy path works. A sad path overrides what it needs in its own test, or in its group when several tests share the condition. Don't add broken records, failure flags or special cases to the global fixture: every other test inherits them, and nobody can tell which test needs which record.
+**Arrange.** What you replace, and how it answers, is declared by the test fixture that needs it, never by a setup shared across the suite. See *Structure* below.
 
 **Test configuration.** If the app reads its settings from somewhere (`appsettings.json`, `settings.py`, `.env`, environment variables), the project needs a set of values that applies **only while tests run**, loaded through the app's own configuration mechanism. This is what makes the list above cheap: replacing a database or an API becomes changing a connection string or a URL, and the code that uses them runs untouched. It also frees the suite from the real values, so it runs the same on a clean clone, on a laptop with a personal `.env`, and in CI. If the project has no such mechanism, set it up before reaching for mocks.
 
@@ -105,6 +105,23 @@ CI/CD workflows, release scripts, infrastructure as code, build configuration an
 
 Write them only if the project has an explicit doctrine for that kind of artifact, or if the user agrees to one first. Otherwise use the tool's own validation (a linter, `plan`, a dry run, one real run) and say that this is how you verified it. A request like "make sure the pipeline is tested" is a reason to raise this, not to improvise a suite. Read `references/extra-scope.md` before going further.
 
+## Structure: test fixture and test case
+
+**A test fixture is every test of one unit under test**: an endpoint, a CLI command, a consumer, a frontend route or component, or a public function or class. It is usually one file or one `describe` block. The unit is the entry point chosen by rule 1, so this doesn't mean one fixture per source file. (Some tools, pytest among them, use "fixture" for a setup function. Here it means the group.)
+
+**Each test fixture declares its own arrange.** It inserts the data it needs and sets up its own API fakes and code doubles. Nothing depends on a global seed or a suite-wide one-time setup: a test that expects an inactive customer must not rely on an id seeded for everyone, because a test of another endpoint may activate that customer.
+
+- Shared across the suite: only machinery without scenario state, such as containers, migrations, the test configuration, and helpers or builders that each fixture calls.
+- Local: every record, fake response and double. Create what a case may change for that case, with unique identifiers.
+- Reversible: undo it after each case (rollback, truncate, reset handlers, restore the double).
+- The check: any test passes alone, in any order and in parallel.
+
+**A test case is one reusable piece of test code that runs once per set of parameters.** When tests share their steps and only data differs, write the body once and list the scenarios as named rows: build the request, call the endpoint, check the response. Each row holds the input and the expected result, and reads as a business rule. The two sides of a limit (day 89 refused, day 90 approved) are two rows of the same test case: the expected outcome is a parameter. Prefer this by default, and keep separate tests when the steps differ or the table would read worse. If the body would need an `if` on the row to decide what to do or check, those are two test cases.
+
+**Frontend is often different.** Tests there read like stories, and two scenarios of a route may share no steps. Keep the fixture (one component or route, with its own arrange), write each flow as its own named test, and move the repeated parts into helpers such as `renderLoanForm()` or `submitLoan(amount)`. Parametrize only flows that really are the same, such as a series of rejected field values. Don't force a table.
+
+`references/structure.md` has examples of both.
+
 ## Before each test
 
 Answer these four questions. They take less time than deleting the test later.
@@ -122,7 +139,7 @@ Recommend TDD and use it unless the user prefers otherwise. It fits these rules 
 2. Write the first scenario as an integration test. Run it and confirm it fails **because the behaviour is missing**, not because of an import, a typo or a missing fixture.
 3. Implement the minimum to make it pass.
 4. Refactor with the tests untouched. If a refactor forces you to edit a test, that test knew too much.
-5. Move on to the next scenario. Delete any scaffolding test that only helped you get started.
+5. Move on to the next scenario. If it takes the same steps as one you already have, add it as a row of that test case instead of writing a new test. Delete any scaffolding test that only helped you get started.
 
 If the code already exists, still take the scenarios from the requirement. Then prove that each test can fail: break the rule in the code, see the test go red, and restore the code. A test you have never seen fail proves nothing.
 
@@ -137,20 +154,21 @@ def test_validate_uses_repository():
     LoanService(repo, debts, notifier).validate("acc-1")
     assert repo.get.called
 
-# Good: real app, real database. Each line of the table is a business rule.
-@pytest.mark.parametrize("account, reason", [
-    ({"status": "frozen"},      "account_not_active"),
-    ({"status": "closed"},      "account_not_active"),
-    ({"overdue_debt": 150_00},  "overdue_debt"),
-])
-def test_loan_is_rejected_when_the_account_is_not_eligible(api, open_account, account, reason):
+# Good: real app, real database. Each row is a business rule, allowed and refused alike.
+@pytest.mark.parametrize("account, status, code, loans", [
+    ({},                    201, None,                 1),
+    ({"status": "frozen"},  422, "account_not_active", 0),
+    ({"status": "closed"},  422, "account_not_active", 0),
+    ({"overdue_debt": 1},   422, "overdue_debt",       0),
+], ids=["eligible account", "frozen account", "closed account", "any overdue debt"])
+def test_only_an_eligible_account_gets_a_loan(api, open_account, account, status, code, loans):
     account_id = open_account(**account)
 
     response = api.post(f"/accounts/{account_id}/loans", json={"amount": 1000_00})
 
-    assert response.status_code == 422
-    assert response.json()["code"] == reason
-    assert api.get(f"/accounts/{account_id}/loans").json() == []
+    assert response.status_code == status
+    assert response.json().get("code") == code
+    assert len(api.get(f"/accounts/{account_id}/loans").json()) == loans
 ```
 
 For more pairs like this, and for the smells that don't look like mocks, read `references/anti-patterns.md`.
@@ -161,6 +179,7 @@ Reread the tests you added as if someone else had written them, and delete or me
 
 - Would it survive a rewrite of the implementation with the same behaviour?
 - Would it fail if the business rule broke?
+- Does it pass alone and in any order, using only what its own fixture arranged?
 - Would it stay green if someone changed a default setting or reworded a text? Check it: change the defaults your tests touch, including the ones you just added, run the suite, and restore them.
 - Does it say something that no other test says?
 - Can you learn the rule from the test alone?

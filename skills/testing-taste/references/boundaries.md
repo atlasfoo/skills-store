@@ -1,6 +1,6 @@
 # Boundaries, doubles and fixtures
 
-How to apply rule 4 (mock at the outermost layer). Contents: choosing the double, tools by ecosystem, test configuration, no container runtime, isolation and speed, fixtures and sad paths, time and randomness.
+How to apply rule 4 (mock at the outermost layer). Contents: choosing the double, tools by ecosystem, test configuration, no container runtime, isolation and speed, arrange and sad paths, time and randomness.
 
 ## Choosing the double
 
@@ -89,45 +89,50 @@ Integration suites get slow through setup, not through crossing layers.
 - Build the app once if it holds no state.
 - Wait for conditions with a timeout. Don't use fixed sleeps.
 
-## Fixtures and sad paths
+## Arrange and sad paths
 
-The global fixture is one healthy world: app started, schema migrated, external APIs answering successfully. Each sad path declares its own difference, next to the assertion that depends on it.
+The shared setup holds machinery: the engine running, the schema migrated, the test configuration, the network interceptor installed. It holds no records and no scenario. Each test fixture declares the world its tests need, and each sad path declares its difference next to the assertion that depends on it.
 
 ```ts
-// Shared setup: external APIs answer as they do on a good day
-export const server = setupServer(
-  http.get("https://bureau.test/score/:id", () => HttpResponse.json({ score: 720 })),
-);
+// Shared setup: intercepts the network and refuses anything nobody declared
+export const server = setupServer();
 beforeAll(() => server.listen({ onUnhandledRequest: "error" }));
 afterEach(() => server.resetHandlers());
 afterAll(() => server.close());
 
-// One test overrides one thing, and the reader sees the cause beside the effect
-test("a loan stays pending review when the credit bureau is down", async () => {
-  server.use(
-    http.get("https://bureau.test/score/:id", () => new HttpResponse(null, { status: 503 })),
-  );
+describe("requesting a loan", () => {
+  // The fixture's good day
+  beforeEach(() => server.use(
+    http.get("https://bureau.test/score/:id", () => HttpResponse.json({ score: 720 })),
+  ));
 
-  const loan = await requestLoan({ amount: 1_000 });
+  // One test overrides one thing, and the reader sees the cause beside the effect
+  test("a loan stays pending review when the credit bureau is down", async () => {
+    server.use(
+      http.get("https://bureau.test/score/:id", () => new HttpResponse(null, { status: 503 })),
+    );
 
-  expect(loan.status).toBe("pending_review");
+    const loan = await requestLoan({ amount: 1_000 });
+
+    expect(loan.status).toBe("pending_review");
+  });
 });
 ```
 
-The healthy world also **brings its own settings** through the test configuration: limits, durations, thresholds. If the shared fixture answers with a score of 720 and leaves the minimum to the product's default, raising that default to 730 breaks every test that uses it.
+A scenario **brings its own settings**: limits, durations, thresholds. The test configuration gives them stable values, and a test that turns on one sets it. If a fixture answers with a score of 720 and leaves the minimum to the product's default, raising that default to 730 breaks every test in it.
 
-The override belongs to the narrowest scope that needs it: one test, or the group if every test in it shares the condition ("when the account is frozen").
+The override belongs to the narrowest scope that needs it: one case, or a nested group if every case in it shares the condition ("when the account is frozen"). Fixture-level one-time setup is only for what no case changes.
 
-Prefer builders with healthy defaults, so that a test only states what is different:
+Builders with healthy defaults can be shared, because they are code and not data. Each test then states only what is different:
 
 ```python
-open_account()                    # healthy
+open_account()                    # healthy, and new for this test
 open_account(status="frozen")     # the only thing that matters in this test
 ```
 
-Signs that a global fixture has gone wrong: records named `invalid_user_3`, flags such as `fail_on_second_call`, tests that depend on how many rows are seeded, or edits to the shared file each time a test is added.
+Signs that state has leaked into the shared setup: records named `invalid_user_3`, ids written as constants, flags such as `fail_on_second_call`, tests that depend on how many rows exist or on running in a given order, or edits to a shared file each time a test is added.
 
-Don't write tests for fixtures and fakes. If a double is complex enough to need tests, replace it with something real or simplify it.
+Don't write tests for helpers and fakes. If a double is complex enough to need tests, replace it with something real or simplify it.
 
 ## Time and randomness
 

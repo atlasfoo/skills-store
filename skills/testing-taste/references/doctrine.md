@@ -48,7 +48,7 @@ Add one line to the file that agents load (`AGENTS.md`, `CLAUDE.md` or equivalen
 
 ## 5. Write the reference test
 
-Build the minimum harness the document describes, plus a small file for one real capability: its happy path and one or two sad paths that override the shared fixture. Run it. Break the rule in the code to see it fail, then restore it.
+Build the minimum harness the document describes, plus a small file for one real capability: its happy path and one or two sad paths that override the arrange of its test fixture. Run it. Break the rule in the code to see it fail, then restore it.
 
 If the environment prevents running it (no container runtime, for example), say so clearly. Don't present the doctrine as verified.
 
