@@ -16,7 +16,7 @@ Requirements: <container runtime, versions, services>
 ## How a test is written
 
 - **Entry point**: tests go through <HTTP API / CLI / page / public API>.
-- **Location and naming**: `<folder>`, one file per business capability (`<example>`). The name states the rule: "<real example from this product>".
+- **Location and naming**: `<folder>`, one test fixture per entry point (`<example>`). The name states the rule: "<real example from this product>".
 - **Reference test**: `<path>`. Copy its structure.
 - **Order of work**: test first. List the scenarios, then one failing test per scenario.
 
@@ -37,8 +37,9 @@ Our own code is never mocked. Exceptions: <none / list with reason>.
 
 ## Fixtures
 
-- The shared fixture (`<path>`) is a healthy system. Don't add failure cases to it.
-- Each sad path overrides what it needs in its own test or group. Example: `<path>`.
+- The shared setup (`<path>`) holds only infrastructure and helpers: no records, no fake responses.
+- Each test fixture arranges its own data and doubles, and undoes them after each case. Each sad path overrides what it needs. Example: `<path>`.
+- Tests with the same steps are one parametrized test case. <Frontend: one named test per flow, with shared helpers.>
 - If a scenario turns on a setting or a text, the test sets it. No test depends on the product's default values or on editable copy.
 - Isolation: <rollback / truncate / unique identifiers>.
 

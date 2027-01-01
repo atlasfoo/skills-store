@@ -8,7 +8,7 @@ Use this to recognise a bad test, whether you are about to write it or auditing 
 |---|---|---|---|
 | **Mock theatre** | More lines set up doubles than exercise the product | It tests the doubles. It passes with the real integration broken | Move out to the entry point, with real internals |
 | **Disguised mocks** | `adapter.start = func(...)`, `FakeRepository`, an injected runtime that prints canned events | The same problem, without a library name to give it away | The same |
-| **Mirror test** | `user_service_test` for `user_service`, one case per method | Any refactor breaks it, and the rules can't be found | Group by business capability |
+| **Mirror test** | `user_service_test` for `user_service`, one case per method | Any refactor breaks it, and the rules can't be found | One fixture per entry point, with names that state rules |
 | **Call checking** | Asserts that one of your own classes was called, how many times or with which arguments | Pins *how*, says nothing about *what* | Assert the visible result |
 | **Content echo** | The README contains `--verbose`; the title equals "Welcome"; the page lists every entry of the content files | Fails when copy changes, never when behaviour does | Delete |
 | **Config echo** | Parses a YAML, TOML or JSON file and compares it with the same values typed again | It is a second copy of the file | Delete, or start the product with its own config and check the behaviour |
@@ -24,7 +24,8 @@ Use this to recognise a bad test, whether you are about to write it or auditing 
 | **Finished-migration test** | "the old text no longer appears", "the module has been extracted" | True forever after the merge | Delete when the change lands |
 | **Work-process leak** | `T-030 requires…`, "failing-first (TDD red)" | Means nothing to a future reader | Rename it after the rule |
 | **Testing the test tools** | Cases for the fixture server, the fake CLI or the test helpers | Product coverage: zero | Delete and simplify the double |
-| **Global sad-path fixture** | Broken records in the shared seed | Hidden coupling between unrelated tests | Override in the test |
+| **Shared seed** | A global setup inserts records or fake responses that tests look up by id | A test that changes a record breaks another one, far away | Each fixture arranges its own data |
+| **Branching table** | `if (row.shouldFail)` inside a parametrized test | Nobody can tell what each row checks | One test case per set of steps |
 | **Permutation flood** | Twenty invalid inputs that take the same path | Reading and running cost with no new information | One per rule, or per equivalence class |
 | **Pipeline replica** | Asserts on triggers, permissions and job names of a workflow | Restates the YAML and can't prove what the platform does | See `extra-scope.md` |
 | **Snapshot dump** | A large snapshot approved without reading | Any change breaks it, so people update it by reflex | Assert the two or three facts that matter |
