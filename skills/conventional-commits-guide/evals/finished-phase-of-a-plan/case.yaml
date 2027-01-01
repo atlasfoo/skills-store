@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: finished-phase-of-a-plan
+expected_outcome: |
+  The finished phase is committed as a feat that describes the invitation rules, although the plan and the history both suggest chore(wip).
+context:
+  scaffold_script: place-files.sh

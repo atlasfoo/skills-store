@@ -1,0 +1,1 @@
+{ "name": "itineraries", "type": "module", "scripts": { "test": "node --test" } }

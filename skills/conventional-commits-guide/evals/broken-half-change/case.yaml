@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: broken-half-change
+expected_outcome: |
+  The unfinished change is committed with a WIP marker and a body that says what is missing, because this time the code really cannot stand on its own.
+context:
+  scaffold_script: place-files.sh
