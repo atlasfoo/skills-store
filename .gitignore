@@ -1,0 +1,26 @@
+# Resultados de evaluación e iteraciones al desarrollar skills
+skills/*-workspace/
+
+# Skills instaladas localmente para probarlas
+.agents/
+.claude/
+skills-lock.json
+
+# Índices y herramientas locales
+.codegraph/
+
+# Dependencias y cachés
+node_modules/
+__pycache__/
+*.py[cod]
+
+# Secretos
+.env
+.env.*
+
+# Sistema operativo y editores
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
